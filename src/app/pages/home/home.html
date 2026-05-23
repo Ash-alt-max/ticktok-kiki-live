@@ -1,0 +1,246 @@
+<div class="min-h-screen bg-gray-950 text-white font-sans">
+
+  <!-- ════════ HEADER ════════ -->
+  <header class="sticky top-0 z-50 bg-gray-900/90 backdrop-blur-md border-b border-gray-800 px-6 py-4">
+    <div class="flex items-center justify-between max-w-7xl mx-auto">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🎵</span>
+        <h1 class="text-xl font-extrabold tracking-tight">
+          <span class="bg-gradient-to-r from-pink-500 to-cyan-400 bg-clip-text text-transparent">
+            TikTok Live Studio
+          </span>
+        </h1>
+      </div>
+      <div class="flex items-center gap-3">
+        @if (liveService.isLive()) {
+          <span class="flex items-center gap-2 bg-rose-600/90 px-3 py-1.5 rounded-full text-xs font-bold tracking-widest animate-pulse">
+            <span class="w-2 h-2 bg-white rounded-full"></span>
+            DEMO LIVE
+          </span>
+        }
+        <button (click)="openOverlay()"
+          class="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-black font-bold rounded-lg text-sm transition-colors">
+          🖥 เปิด Overlay
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ════════ MAIN ════════ -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- ════ LEFT / CENTER: Settings ════ -->
+    <div class="lg:col-span-2 space-y-5">
+
+      <!-- Streamer Info -->
+      <div class="card">
+        <h2 class="card-title">👤 ข้อมูล Streamer</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="input-group">
+            <span class="input-label">ชื่อ Streamer</span>
+            <input type="text" [value]="settings().streamerName"
+              (input)="onStreamerNameChange($event)"
+              class="input-field" placeholder="ชื่อของคุณ" />
+          </label>
+          <label class="input-group">
+            <span class="input-label">ข้อความต้อนรับ</span>
+            <input type="text" [value]="settings().welcomeMessage"
+              (input)="onWelcomeMessageChange($event)"
+              class="input-field" placeholder="Welcome message" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Themes -->
+      <div class="card">
+        <h2 class="card-title">🎨 ธีม</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          @for (theme of themes; track theme.id) {
+            <button (click)="selectTheme(theme.id)"
+              class="relative rounded-xl p-3 border-2 transition-all duration-200 hover:scale-105"
+              [style.background]="theme.bgColor"
+              [class]="settings().theme === theme.id
+                ? 'relative rounded-xl p-3 border-2 transition-all duration-200 hover:scale-105 border-white scale-105 shadow-lg'
+                : 'relative rounded-xl p-3 border-2 transition-all duration-200 hover:scale-105 border-transparent hover:border-gray-600'">
+              <div class="text-center">
+                <div class="text-2xl mb-1">{{ theme.icon }}</div>
+                <div class="text-xs font-bold" [style.color]="theme.textColor">{{ theme.label }}</div>
+                <div class="flex justify-center gap-1.5 mt-2">
+                  <span class="w-3 h-3 rounded-full ring-1 ring-white/20" [style.background]="theme.primary"></span>
+                  <span class="w-3 h-3 rounded-full ring-1 ring-white/20" [style.background]="theme.secondary"></span>
+                </div>
+              </div>
+              @if (settings().theme === theme.id) {
+                <span class="absolute top-1.5 right-2 text-white text-xs">✓</span>
+              }
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Widgets -->
+      <div class="card">
+        <h2 class="card-title">🔧 Widgets</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          @for (widget of widgets; track widget.key) {
+            <button (click)="toggleWidget(widget.key)"
+              [class]="getWidgetValue(widget.key)
+                ? 'flex items-center gap-3 p-3 rounded-xl border transition-all bg-cyan-500/15 border-cyan-500/40 text-cyan-300'
+                : 'flex items-center gap-3 p-3 rounded-xl border transition-all bg-gray-800 border-gray-700 text-gray-400 hover:border-gray-500'">
+              <span class="text-xl leading-none">{{ widget.icon }}</span>
+              <div class="text-left">
+                <div class="text-xs font-semibold">{{ widget.label }}</div>
+                <div class="text-xs opacity-50 mt-0.5">{{ getWidgetValue(widget.key) ? 'เปิด' : 'ปิด' }}</div>
+              </div>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Chat Settings -->
+      <div class="card">
+        <h2 class="card-title">💬 ตั้งค่า Chat</h2>
+        <div class="flex flex-wrap gap-6">
+          <div>
+            <p class="input-label mb-2">ตำแหน่ง</p>
+            <div class="flex gap-2">
+              <button (click)="setChatPosition('left')"
+                [class]="settings().chatPosition === 'left'
+                  ? 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-cyan-500 text-black'
+                  : 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-gray-800 text-gray-400 hover:bg-gray-700'">
+                ← ซ้าย
+              </button>
+              <button (click)="setChatPosition('right')"
+                [class]="settings().chatPosition === 'right'
+                  ? 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-cyan-500 text-black'
+                  : 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-gray-800 text-gray-400 hover:bg-gray-700'">
+                ขวา →
+              </button>
+            </div>
+          </div>
+          <div>
+            <p class="input-label mb-2">ขนาด Font</p>
+            <div class="flex gap-2">
+              @for (size of fontSizes; track size.value) {
+                <button (click)="setFontSize(size.value)"
+                  [class]="settings().fontSize === size.value
+                    ? 'w-10 h-10 rounded-lg text-sm font-bold transition-all bg-cyan-500 text-black'
+                    : 'w-10 h-10 rounded-lg text-sm font-bold transition-all bg-gray-800 text-gray-400 hover:bg-gray-700'">
+                  {{ size.label }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Test Controls -->
+      <div class="card">
+        <h2 class="card-title">🧪 ทดสอบ</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <p class="input-label mb-1.5">ส่ง Chat ทดสอบ</p>
+            <div class="flex gap-2">
+              <input #testMsg type="text" placeholder="พิมพ์ข้อความ..."
+                class="input-field flex-1 text-sm"
+                (keyup.enter)="sendTestMessage(testMsg.value, testMsg)" />
+              <button (click)="sendTestMessage(testMsg.value, testMsg)"
+                class="px-3 py-2 bg-cyan-500 hover:bg-cyan-400 text-black rounded-lg text-sm font-bold transition-colors">
+                ส่ง
+              </button>
+            </div>
+          </div>
+          <div class="flex items-end gap-2">
+            <button (click)="sendTestGift()"
+              class="flex-1 py-2.5 bg-pink-600 hover:bg-pink-500 text-white rounded-lg text-sm font-bold transition-colors">
+              🎁 ทดสอบ Gift
+            </button>
+            <button (click)="sendTestHeart()"
+              class="flex-1 py-2.5 bg-rose-700 hover:bg-rose-600 text-white rounded-lg text-sm font-bold transition-colors">
+              ❤️ ทดสอบ Heart
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════ RIGHT: Demo + OBS + Chat Log ════ -->
+    <div class="space-y-5">
+
+      <!-- Demo Controls -->
+      <div class="card">
+        <h2 class="card-title">▶️ Demo</h2>
+        @if (!liveService.isLive()) {
+          <button (click)="startDemo()"
+            class="w-full py-3 bg-gradient-to-r from-pink-600 to-rose-500 hover:from-pink-500 hover:to-rose-400 text-white font-bold rounded-xl transition-all text-sm shadow-lg shadow-pink-900/40">
+            🚀 เริ่ม Demo Live
+          </button>
+          <p class="text-xs text-gray-500 mt-2 text-center">จำลอง chat, gift, heart อัตโนมัติ</p>
+        } @else {
+          <button (click)="stopDemo()"
+            class="w-full py-2.5 bg-gray-700 hover:bg-gray-600 text-white font-bold rounded-xl text-sm mb-4 transition-all">
+            ⏹ หยุด Demo
+          </button>
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="bg-gray-800 rounded-xl p-3 border border-gray-700">
+              <div class="text-2xl font-extrabold text-cyan-400">{{ liveService.viewerCount() | number }}</div>
+              <div class="text-xs text-gray-400 mt-0.5">👁 ผู้ชม</div>
+            </div>
+            <div class="bg-gray-800 rounded-xl p-3 border border-gray-700">
+              <div class="text-2xl font-extrabold text-pink-400">{{ liveService.likeCount() | number }}</div>
+              <div class="text-xs text-gray-400 mt-0.5">❤️ ไลค์</div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- OBS Setup -->
+      <div class="card">
+        <h2 class="card-title">📺 OBS Setup</h2>
+        <ol class="space-y-1.5 text-sm text-gray-400 mb-4 list-decimal list-inside">
+          <li>เปิด <strong class="text-white">OBS Studio</strong></li>
+          <li>Sources → + → <strong class="text-white">Browser</strong></li>
+          <li>วาง URL ด้านล่าง</li>
+          <li>Width: <strong class="text-white">1920</strong> · Height: <strong class="text-white">1080</strong></li>
+          <li>เปิดใช้ <strong class="text-white">Shutdown source when not visible</strong></li>
+        </ol>
+        <div class="flex items-center gap-2 bg-gray-800 rounded-lg p-2.5 border border-gray-700">
+          <code class="text-cyan-400 text-xs flex-1 truncate">{{ overlayUrl }}</code>
+          <button (click)="copyOverlayUrl()"
+            [class]="copied
+              ? 'px-3 py-1.5 bg-green-600 text-white rounded-md text-xs font-bold transition-all'
+              : 'px-3 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-black rounded-md text-xs font-bold transition-all'">
+            {{ copied ? '✓ คัดลอกแล้ว' : 'คัดลอก' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent Chat Log -->
+      <div class="card">
+        <h2 class="card-title">💬 Chat ล่าสุด</h2>
+        <div class="space-y-2 max-h-52 overflow-y-auto scrollbar-thin scrollbar-track-gray-900 scrollbar-thumb-gray-700">
+          @if (recentMessages().length === 0) {
+            <p class="text-gray-600 text-sm text-center py-5">ยังไม่มีข้อความ...</p>
+          } @else {
+            @for (msg of recentMessages(); track msg.id) {
+              <div class="flex items-center gap-2 text-sm">
+                <span class="text-base leading-none">{{ msg.avatar }}</span>
+                <span class="font-bold text-xs" [style.color]="msg.color">{{ msg.username }}</span>
+                <span class="text-gray-300 text-xs truncate flex-1">{{ msg.message }}</span>
+              </div>
+            }
+          }
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="text-center py-6 text-gray-700 text-xs border-t border-gray-900 mt-4">
+    TikTok Live Studio · Overlay พร้อมใช้ใน OBS / Streamlabs
+  </footer>
+
+</div>

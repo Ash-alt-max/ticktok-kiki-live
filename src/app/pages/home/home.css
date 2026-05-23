@@ -1,0 +1,46 @@
+.card {
+  background: theme(colors.gray.900);
+  border: 1px solid theme(colors.gray.800);
+  border-radius: 1rem;
+  padding: 1.25rem;
+}
+
+.card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.input-label {
+  font-size: 0.75rem;
+  color: theme(colors.gray.400);
+}
+
+.input-field {
+  width: 100%;
+  background: theme(colors.gray.800);
+  border: 1px solid theme(colors.gray.700);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  color: white;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.input-field:focus {
+  border-color: theme(colors.cyan.500);
+}
+
+.input-field::placeholder {
+  color: theme(colors.gray.600);
+}

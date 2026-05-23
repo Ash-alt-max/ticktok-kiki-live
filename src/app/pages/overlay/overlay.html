@@ -1,0 +1,74 @@
+<div class="overlay" [attr.data-theme]="settings().theme">
+
+  <!-- ===== TOP BAR ===== -->
+  @if (settings().showLiveBadge || settings().showStats) {
+    <div class="top-bar">
+      @if (settings().showLiveBadge) {
+        <div class="live-badge">
+          <span class="live-dot"></span>
+          LIVE
+        </div>
+      }
+      @if (settings().showStats) {
+        <div class="stats-group">
+          <span class="stat-item">👁 {{ liveService.viewerCount() | number }}</span>
+          <span class="stat-sep">·</span>
+          <span class="stat-item">❤️ {{ liveService.likeCount() | number }}</span>
+        </div>
+      }
+      <div class="streamer-name">{{ settings().streamerName }}</div>
+    </div>
+  }
+
+  <!-- ===== CHAT PANEL ===== -->
+  @if (settings().showChat) {
+    <div
+      class="chat-panel"
+      [class.chat-right]="settings().chatPosition === 'right'"
+      [style.font-size]="chatFontSize()"
+    >
+      @for (msg of visibleChatMessages(); track msg.id) {
+        <div class="chat-msg">
+          <span class="chat-avatar">{{ msg.avatar }}</span>
+          <span class="chat-uname" [style.color]="msg.color">{{ msg.username }}:</span>
+          <span class="chat-text">{{ msg.message }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ===== GIFT PANEL ===== -->
+  @if (settings().showGifts && liveService.giftEvents().length > 0) {
+    <div class="gift-panel">
+      @for (gift of liveService.giftEvents(); track gift.id) {
+        <div class="gift-item">
+          <span class="gift-emoji">{{ gift.giftEmoji }}</span>
+          <div class="gift-info">
+            <span class="gift-user">{{ gift.username }}</span>
+            <span class="gift-label">
+              ส่ง {{ gift.giftName }}
+              @if (gift.count > 1) {
+                <strong class="gift-count">× {{ gift.count }}</strong>
+              }
+            </span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ===== HEARTS ===== -->
+  @if (settings().showHearts) {
+    <div class="hearts-panel">
+      @for (heart of liveService.hearts(); track heart.id) {
+        <span
+          class="heart-float"
+          [style.left.%]="heart.x"
+          [style.color]="heart.color"
+          [style.font-size.px]="heart.size"
+        >❤</span>
+      }
+    </div>
+  }
+
+</div>

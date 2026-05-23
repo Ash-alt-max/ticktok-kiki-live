@@ -1,0 +1,347 @@
+:host {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: transparent;
+}
+
+.overlay {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  font-family: -apple-system, 'Segoe UI', Roboto, 'Noto Sans Thai', sans-serif;
+  overflow: hidden;
+  /* Default: TikTok theme */
+  --primary: #fe2c55;
+  --secondary: #25f4ee;
+  --bg-glass: rgba(0, 0, 0, 0.72);
+  --text: #ffffff;
+  --border: rgba(255, 255, 255, 0.14);
+}
+
+/* ── Theme overrides ── */
+.overlay[data-theme='neon'] {
+  --primary: #ff00ff;
+  --secondary: #00ffff;
+  --bg-glass: rgba(10, 0, 30, 0.82);
+  --text: #ffffff;
+  --border: rgba(255, 0, 255, 0.2);
+}
+
+.overlay[data-theme='pastel'] {
+  --primary: #ff6b9d;
+  --secondary: #c9b8ff;
+  --bg-glass: rgba(255, 245, 255, 0.88);
+  --text: #2d2d2d;
+  --border: rgba(0, 0, 0, 0.1);
+}
+
+.overlay[data-theme='cyberpunk'] {
+  --primary: #f7ff00;
+  --secondary: #ff003c;
+  --bg-glass: rgba(0, 5, 20, 0.88);
+  --text: #f7ff00;
+  --border: rgba(247, 255, 0, 0.2);
+}
+
+/* ══════════════════════════════════
+   TOP BAR
+══════════════════════════════════ */
+.top-bar {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 20;
+}
+
+/* LIVE badge */
+.live-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  box-shadow: 0 0 18px var(--primary);
+  animation: badgePulse 2s ease-in-out infinite;
+}
+
+@keyframes badgePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 14px var(--primary);
+  }
+  50% {
+    box-shadow:
+      0 0 28px var(--primary),
+      0 0 55px color-mix(in srgb, var(--primary) 40%, transparent);
+  }
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  background: #fff;
+  border-radius: 50%;
+  animation: dotBlink 1s ease-in-out infinite;
+}
+
+@keyframes dotBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* Stats */
+.stats-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  background: var(--bg-glass);
+  color: var(--text);
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.stat-item {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stat-sep {
+  opacity: 0.4;
+  font-size: 12px;
+}
+
+/* Streamer name */
+.streamer-name {
+  margin-left: auto;
+  padding: 5px 16px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: #fff;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* ══════════════════════════════════
+   CHAT PANEL
+══════════════════════════════════ */
+.chat-panel {
+  position: absolute;
+  bottom: 80px;
+  left: 20px;
+  width: 310px;
+  max-height: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: hidden;
+  z-index: 15;
+}
+
+.chat-panel.chat-right {
+  left: auto;
+  right: 20px;
+}
+
+.chat-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 7px 12px;
+  background: var(--bg-glass);
+  color: var(--text);
+  border-radius: 12px;
+  border-left: 3px solid var(--primary);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  line-height: 1.45;
+  animation: msgSlideLeft 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chat-panel.chat-right .chat-msg {
+  border-left: none;
+  border-right: 3px solid var(--primary);
+  animation: msgSlideRight 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes msgSlideLeft {
+  from {
+    transform: translateX(-28px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes msgSlideRight {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.chat-avatar {
+  font-size: 15px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.chat-uname {
+  font-weight: 700;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 0.85em;
+}
+
+.chat-text {
+  flex: 1;
+  word-break: break-word;
+}
+
+/* ══════════════════════════════════
+   GIFT PANEL
+══════════════════════════════════ */
+.gift-panel {
+  position: absolute;
+  top: 70px;
+  right: 20px;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 20;
+}
+
+.gift-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border-radius: 16px;
+  color: #fff;
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.35),
+    0 0 20px color-mix(in srgb, var(--primary) 30%, transparent);
+  animation: giftPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes giftPop {
+  0% {
+    transform: scale(0.4) translateX(60px);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.06) translateX(-3px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateX(0);
+    opacity: 1;
+  }
+}
+
+.gift-emoji {
+  font-size: 30px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+}
+
+.gift-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gift-user {
+  font-weight: 800;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.gift-label {
+  font-size: 12px;
+  opacity: 0.92;
+}
+
+.gift-count {
+  font-weight: 900;
+  color: #ffd700;
+  margin-left: 3px;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+}
+
+/* ══════════════════════════════════
+   HEARTS
+══════════════════════════════════ */
+.hearts-panel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.heart-float {
+  position: absolute;
+  bottom: 60px;
+  pointer-events: none;
+  user-select: none;
+  text-shadow: 0 0 10px currentColor;
+  animation: heartFloat 3.2s ease-out forwards;
+  line-height: 1;
+}
+
+@keyframes heartFloat {
+  0% {
+    transform: translateY(0) scale(1) rotate(0deg);
+    opacity: 0.95;
+  }
+  30% {
+    transform: translateY(-130px) scale(1.25) rotate(12deg);
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(-270px) scale(0.85) rotate(-8deg);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-430px) scale(0.35) rotate(20deg);
+    opacity: 0;
+  }
+}
